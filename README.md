@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Big Bowler Brand
 
-## Getting Started
+Big Bowler Brand is a private bowling club experience set inside a nostalgic neighborhood bowling alley. The homepage uses the approved alley artwork as a fixed-camera 2.5D environment rather than a conventional website layout.
 
-First, run the development server:
+## Development
+
+Install dependencies and start the development server:
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Run the available checks and production build:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+npm run lint
+npx tsc --noEmit
+npm run build
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Environment architecture
 
-## Learn More
+- `src/components/environment/EnvironmentScene.tsx` owns the safe-area-aware viewport frame and measures the rendered artwork plane.
+- `src/components/environment/EnvironmentBackground.tsx` renders the approved background image.
+- `src/config/environment.ts` stores artwork settings and the normalized `0..1` SVG scene coordinate system.
+- Future video, CRT treatments, camera transforms, and interactive SVG layers should share the artwork plane so they remain registered to the image at every viewport size.
 
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The approved image is `public/images/environment/alley-reference.png`. Its native dimensions are read from the loaded image, so the scene preserves its aspect ratio without requiring a guessed ratio in configuration.
