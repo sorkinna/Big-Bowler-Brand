@@ -31,6 +31,21 @@ export type NormalizedPoint = {
 
 export type HotspotPolygon = readonly NormalizedPoint[];
 
+export type NormalizedRect = {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+};
+
+export type CRTScreenGeometry = {
+  id: "lane-1" | "lane-2";
+  label: "Lane 1" | "Lane 2";
+  bounds: NormalizedRect;
+  localGlassPath: string;
+  calibrationPoints: readonly NormalizedPoint[];
+};
+
 export type EnvironmentHotspot = {
   id: HotspotId;
   name: string;

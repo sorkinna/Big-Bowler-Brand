@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
 import { environmentScene } from "@/config/environment";
 import type {
@@ -54,14 +54,6 @@ export default function EnvironmentHotspots({
   const [pointerPoint, setPointerPoint] = useState<NormalizedPoint | null>(null);
   const [hoveredId, setHoveredId] = useState<HotspotId | null>(null);
   const [focusedId, setFocusedId] = useState<HotspotId | null>(null);
-  const [tappedId, setTappedId] = useState<HotspotId | null>(null);
-  const tapTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(
-    () => () => {
-      if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
-    },
-  );
 
   function updatePointerPoint(event: ReactPointerEvent<SVGSVGElement>) {
     if (!debugMode) return;
@@ -73,13 +65,7 @@ export default function EnvironmentHotspots({
     });
   }
 
-  function showTapFeedback(id: HotspotId) {
-    setTappedId(id);
-    if (tapTimeoutRef.current) clearTimeout(tapTimeoutRef.current);
-    tapTimeoutRef.current = setTimeout(() => setTappedId(null), 700);
-  }
-
-  const contextId = visible ? (hoveredId ?? focusedId ?? tappedId) : null;
+  const contextId = visible ? (hoveredId ?? focusedId) : null;
   const contextHotspot = hotspots.find((hotspot) => hotspot.id === contextId);
 
   return (
@@ -98,8 +84,7 @@ export default function EnvironmentHotspots({
         {hotspots.map((hotspot) => {
           const active =
             hoveredId === hotspot.id ||
-            focusedId === hotspot.id ||
-            tappedId === hotspot.id;
+            focusedId === hotspot.id;
           const debugColor = debugColors[hotspot.id];
 
           return (
@@ -130,8 +115,9 @@ export default function EnvironmentHotspots({
                   }}
                   onClick={() => {
                     if (disabled) return;
+                    setHoveredId(null);
+                    setFocusedId(null);
                     onSelect(hotspot);
-                    showTapFeedback(hotspot.id);
                   }}
                 />
               ))}
@@ -187,9 +173,27 @@ export default function EnvironmentHotspots({
             data-hotspot-button={hotspot.id}
             aria-label={`${hotspot.name}. ${hotspot.accessibleDescription}`}
             disabled={disabled}
-            onFocus={() => setFocusedId(hotspot.id)}
+            onPointerDown={() => {
+              setHoveredId(null);
+              setFocusedId(null);
+            }}
+            onFocus={(event) => {
+              setFocusedId(
+                event.currentTarget.matches(":focus-visible")
+                  ? hotspot.id
+                  : null,
+              );
+            }}
             onBlur={() => setFocusedId(null)}
-            onClick={() => onSelect(hotspot)}
+            onClick={(event) => {
+              if (disabled) return;
+              setHoveredId(null);
+              const keyboardActivation =
+                event.detail === 0 &&
+                event.currentTarget.matches(":focus-visible");
+              setFocusedId(keyboardActivation ? hotspot.id : null);
+              onSelect(hotspot);
+            }}
           >
             {hotspot.name}
           </button>

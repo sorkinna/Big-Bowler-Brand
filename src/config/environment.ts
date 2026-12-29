@@ -1,4 +1,5 @@
 import type {
+  CRTScreenGeometry,
   EnvironmentArtwork,
   EnvironmentHotspot,
 } from "@/types/environment";
@@ -22,6 +23,47 @@ export const environmentCameraSettings = {
   destinationDuration: 0.2,
   easing: [0.22, 1, 0.36, 1] as [number, number, number, number],
 } as const;
+
+export const strikeTimelineSettings = {
+  cycleDuration: 22,
+  laneOneAnimationStart: 8,
+  animationDuration: 5.5,
+  updatedScoreStart: 13.5,
+  renderFramesPerSecond: 30,
+} as const;
+
+export const crtScreenDesign = {
+  viewBox: "0 0 320 220",
+} as const;
+
+export const crtScreens = [
+  {
+    id: "lane-1",
+    label: "Lane 1",
+    bounds: { x: 0.522293, y: 0.191617, width: 0.174098, height: 0.069461 },
+    localGlassPath:
+      "M 160 1 C 205 1 239 3 262 9 C 292 15 308 24 315 43 C 320 58 320 91 319 119 C 318 157 315 181 306 197 C 297 213 279 218 252 219 C 211 220 109 220 68 219 C 39 218 20 212 11 198 C 1 183 0 153 1 119 C 2 82 2 57 9 40 C 17 20 32 12 59 7 C 86 2 122 1 160 1 Z",
+    calibrationPoints: [
+      { x: 0.165, y: 0.043 },
+      { x: 0.927, y: 0.043 },
+      { x: 0.89, y: 0.966 },
+      { x: 0.122, y: 0.966 },
+    ],
+  },
+  {
+    id: "lane-2",
+    label: "Lane 2",
+    bounds: { x: 0.764331, y: 0.189222, width: 0.175159, height: 0.070659 },
+    localGlassPath:
+      "M 160 1 C 203 1 236 3 260 9 C 291 15 308 23 315 42 C 320 58 320 91 319 119 C 318 157 315 182 306 198 C 297 214 279 218 252 219 C 212 220 108 220 68 219 C 39 218 20 212 11 198 C 1 183 0 153 1 119 C 2 82 2 57 9 40 C 17 20 32 12 59 7 C 86 2 122 1 160 1 Z",
+    calibrationPoints: [
+      { x: 0.188, y: 0.034 },
+      { x: 0.867, y: 0.034 },
+      { x: 0.836, y: 0.966 },
+      { x: 0.048, y: 0.966 },
+    ],
+  },
+] as const satisfies readonly CRTScreenGeometry[];
 
 export const environmentHotspots = [
   {

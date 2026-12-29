@@ -92,6 +92,240 @@ body {
   height: 100%;
 }
 
+.environment-crt__layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.crt-screen {
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.crt-screen__lane-title {
+  fill: #fff0ac;
+  font-family: "Courier New", monospace;
+  font-size: 42px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.crt-screen__row-divider {
+  stroke: #e5d38b;
+  stroke-opacity: 0.66;
+  stroke-width: 1.5;
+}
+
+.crt-screen__frame-label {
+  fill: #d6e3ff;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.crt-screen__player-name {
+  fill: #fff2c2;
+  font-family: "Courier New", monospace;
+  font-size: 18px;
+  font-weight: 900;
+}
+
+.crt-screen__total-label {
+  fill: #f4dc8e;
+  font-family: "Courier New", monospace;
+  font-size: 10px;
+  font-weight: 900;
+}
+
+.crt-screen__frame-cell {
+  fill: #062668;
+  fill-opacity: 0.66;
+  stroke: #afc8ff;
+  stroke-opacity: 0.9;
+  stroke-width: 1;
+}
+
+.crt-screen__roll {
+  fill: #fff2bf;
+  font-family: "Courier New", monospace;
+  font-size: 17px;
+  font-weight: 900;
+}
+
+.crt-screen__total {
+  fill: #fff0a8;
+  font-family: "Courier New", monospace;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.crt-screen__glass-edge {
+  fill: none;
+  stroke: #a6c7ff;
+  stroke-opacity: 0.24;
+  stroke-width: 2;
+  pointer-events: none;
+}
+
+.crt-screen__debug path {
+  fill: rgb(255 65 148 / 18%);
+  stroke: #ff4194;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.crt-screen__debug circle {
+  fill: #fff0a8;
+  stroke: #ff4194;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+
+.crt-screen__debug text {
+  fill: #fff0a8;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 15px;
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: #111;
+  stroke-width: 3px;
+}
+
+.strike-animation-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.strike-preview {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  display: grid;
+  overflow-y: auto;
+  place-items: center;
+  padding: max(16px, env(safe-area-inset-top)) 16px
+    max(16px, env(safe-area-inset-bottom));
+  background: rgb(10 8 7 / 88%);
+}
+
+.strike-preview__panel {
+  width: min(820px, 100%);
+  overflow: hidden;
+  border: 1px solid rgb(197 138 58 / 56%);
+  border-radius: 5px;
+  background: #201713;
+  color: var(--bbb-cream);
+  box-shadow: 0 14px 42px rgb(0 0 0 / 48%);
+}
+
+.strike-preview__header,
+.strike-preview__controls,
+.strike-preview__buttons,
+.strike-preview__timeline {
+  display: flex;
+  align-items: center;
+}
+
+.strike-preview__header,
+.strike-preview__controls {
+  justify-content: space-between;
+}
+
+.strike-preview__header {
+  padding: 14px 16px 12px;
+}
+
+.strike-preview__header p {
+  margin: 0 0 3px;
+  color: #d4aa64;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.strike-preview__header h1 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 500;
+}
+
+.strike-preview__canvas {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #17111c;
+  image-rendering: pixelated;
+}
+
+.strike-preview__timeline {
+  gap: 12px;
+  padding: 12px 16px 2px;
+}
+
+.strike-preview__timeline input {
+  width: 100%;
+  accent-color: #d89c44;
+}
+
+.strike-preview__timeline output {
+  min-width: 106px;
+  color: #d9c8a5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  text-align: right;
+}
+
+.strike-preview__controls {
+  padding: 10px 16px 14px;
+}
+
+.strike-preview__buttons {
+  gap: 8px;
+}
+
+.strike-preview__action,
+.strike-preview__icon-button {
+  display: inline-flex;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid rgb(197 138 58 / 50%);
+  border-radius: 3px;
+  background: #54272c;
+  color: var(--bbb-cream);
+  cursor: pointer;
+  font: inherit;
+  font-size: 13px;
+}
+
+.strike-preview__icon-button {
+  width: 34px;
+  padding: 0;
+}
+
+.strike-preview__loop {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #d9c8a5;
+  font-size: 13px;
+}
+
+.strike-preview__action:focus-visible,
+.strike-preview__icon-button:focus-visible,
+.strike-preview__timeline input:focus-visible,
+.strike-preview__loop input:focus-visible {
+  outline: 2px solid #fff0ac;
+  outline-offset: 2px;
+}
+
 .environment-hotspots {
   position: absolute;
   inset: 0;
