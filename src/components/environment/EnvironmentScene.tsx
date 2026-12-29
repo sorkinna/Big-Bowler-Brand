@@ -1,23 +1,40 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { ArrowLeft } from "lucide-react";
+import EnvironmentCamera from "@/components/environment/EnvironmentCamera";
 import EnvironmentBackground from "@/components/environment/EnvironmentBackground";
 import EnvironmentHotspots from "@/components/environment/EnvironmentHotspots";
-import { environmentHotspots } from "@/config/environment";
+import {
+  environmentCameraSettings,
+  environmentArtwork,
+  environmentHotspots,
+} from "@/config/environment";
+import type { EnvironmentHotspot, HotspotId } from "@/types/environment";
 import type { SceneDimensions } from "@/types/environment";
-import type { DestinationId } from "@/types/environment";
+
+type CameraPhase = "idle" | "approaching" | "destination" | "returning";
 
 export default function EnvironmentScene() {
-  const frameRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLElement>(null);
+  const destinationTitleRef = useRef<HTMLHeadingElement>(null);
+  const destinationBackRef = useRef<HTMLButtonElement>(null);
+  const previousPhaseRef = useRef<CameraPhase>("idle");
+  const focusRestoreRef = useRef<HotspotId | null>(null);
   const [frameSize, setFrameSize] = useState<SceneDimensions | null>(null);
-  const [artworkSize, setArtworkSize] = useState<SceneDimensions | null>(null);
-  const [selectedDestination, setSelectedDestination] =
-    useState<DestinationId | null>(null);
+  const [artworkSize, setArtworkSize] = useState<SceneDimensions>({
+    width: environmentArtwork.width,
+    height: environmentArtwork.height,
+  });
+  const [selectedHotspot, setSelectedHotspot] =
+    useState<EnvironmentHotspot | null>(null);
+  const [phase, setPhase] = useState<CameraPhase>("idle");
+  const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
-    const frame = frameRef.current;
-    if (!frame) return;
+    const viewport = viewportRef.current;
+    if (!viewport) return;
 
     const observer = new ResizeObserver(([entry]) => {
       setFrameSize({
@@ -26,7 +43,7 @@ export default function EnvironmentScene() {
       });
     });
 
-    observer.observe(frame);
+    observer.observe(viewport);
     return () => observer.disconnect();
   }, []);
 
@@ -38,7 +55,7 @@ export default function EnvironmentScene() {
         )
       : 0;
 
-  const planeStyle =
+  const sceneViewportStyle =
     frameSize && artworkSize
       ? {
           width: artworkSize.width * scale,
@@ -46,48 +63,150 @@ export default function EnvironmentScene() {
         }
       : undefined;
 
-  const selectedHotspot = environmentHotspots.find(
-    (hotspot) => hotspot.destination === selectedDestination,
-  );
+  useEffect(() => {
+    if (phase === "approaching" || phase === "destination") {
+      const handleKeyDown = (event: KeyboardEvent) => {
+        if (event.key !== "Escape") return;
+        event.preventDefault();
+        if (selectedHotspot) focusRestoreRef.current = selectedHotspot.id;
+        setPhase("returning");
+      };
+
+      window.addEventListener("keydown", handleKeyDown);
+      return () => window.removeEventListener("keydown", handleKeyDown);
+    }
+  }, [phase, selectedHotspot]);
 
   useEffect(() => {
-    if (!selectedDestination) return;
-    const timeout = setTimeout(() => setSelectedDestination(null), 5000);
-    return () => clearTimeout(timeout);
-  }, [selectedDestination]);
+    if (phase === "destination") {
+      destinationTitleRef.current?.focus();
+    } else if (
+      phase === "idle" &&
+      previousPhaseRef.current === "returning" &&
+      focusRestoreRef.current
+    ) {
+      const hotspotId = focusRestoreRef.current;
+      focusRestoreRef.current = null;
+      requestAnimationFrame(() => {
+        viewportRef.current
+          ?.querySelector<HTMLButtonElement>(
+            `[data-hotspot-button="${hotspotId}"]`,
+          )
+          ?.focus();
+      });
+    }
+
+    previousPhaseRef.current = phase;
+  }, [phase]);
+
+  function handleSelect(hotspot: EnvironmentHotspot) {
+    if (phase !== "idle") return;
+    setSelectedHotspot(hotspot);
+    setPhase("approaching");
+  }
+
+  function handleCameraComplete() {
+    if (phase === "approaching") {
+      setPhase("destination");
+    } else if (phase === "returning") {
+      setPhase("idle");
+      setSelectedHotspot(null);
+    }
+  }
+
+  function handleBack() {
+    if (!selectedHotspot || phase === "returning") return;
+    focusRestoreRef.current = selectedHotspot.id;
+    setPhase("returning");
+  }
+
+  const isReturning = phase === "returning";
+  const cameraActive = phase !== "idle";
+  const cameraFocus =
+    selectedHotspot && phase !== "returning"
+      ? selectedHotspot.cameraFocus
+      : null;
+  const cameraZoom =
+    selectedHotspot?.cameraZoom ?? environmentCameraSettings.defaultZoom;
 
   return (
-    <main className="environment-scene" aria-label="Big Bowler Brand bowling alley">
-      <section className="environment-scene__frame" ref={frameRef}>
-        <EnvironmentBackground onLoad={setArtworkSize} />
-        {planeStyle && (
-          <div className="environment-scene__plane" style={planeStyle}>
-            <EnvironmentHotspots
-              hotspots={environmentHotspots}
-              onSelect={(hotspot) =>
-                setSelectedDestination(hotspot.destination)
-              }
-            />
-          </div>
-        )}
-        {selectedHotspot && (
-          <div
-            className="environment-selection"
-            id="selected-destination"
-            role="status"
-            aria-live="polite"
-          >
-            <span>{selectedHotspot.name} selected</span>
-            <button
-              type="button"
-              aria-label="Dismiss selected destination"
-              onClick={() => setSelectedDestination(null)}
+    <main
+      className="environment-scene"
+      aria-label="Big Bowler Brand bowling alley"
+      ref={viewportRef}
+    >
+      {sceneViewportStyle && (
+        <section
+          className="environment-scene__frame"
+          style={sceneViewportStyle}
+        >
+            <EnvironmentCamera
+              focus={cameraFocus}
+              zoom={cameraZoom}
+              size={sceneViewportStyle}
+              viewport={sceneViewportStyle}
+              returning={isReturning}
+              reducedMotion={shouldReduceMotion === true}
+              onAnimationComplete={handleCameraComplete}
             >
-              <X size={16} aria-hidden="true" />
+              <EnvironmentBackground onLoad={setArtworkSize} />
+              <EnvironmentHotspots
+                hotspots={environmentHotspots}
+                disabled={phase !== "idle"}
+                visible={!cameraActive}
+                onSelect={handleSelect}
+              />
+            </EnvironmentCamera>
+        </section>
+      )}
+      <AnimatePresence initial={false}>
+        {phase === "destination" && selectedHotspot && (
+          <motion.section
+            key={selectedHotspot.destination}
+            className="environment-destination"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="environment-destination-title"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{
+              duration: shouldReduceMotion
+                ? 0
+                : environmentCameraSettings.destinationDuration,
+              ease: environmentCameraSettings.easing,
+            }}
+            onKeyDown={(event) => {
+              if (event.key !== "Tab") return;
+              if (
+                (event.shiftKey && event.target === destinationTitleRef.current) ||
+                (!event.shiftKey && event.target === destinationBackRef.current)
+              ) {
+                event.preventDefault();
+                if (event.shiftKey) destinationBackRef.current?.focus();
+                else destinationTitleRef.current?.focus();
+              }
+            }}
+          >
+            <h1
+              id="environment-destination-title"
+              ref={destinationTitleRef}
+              tabIndex={0}
+            >
+              {selectedHotspot.name}
+            </h1>
+            <p>This club destination is being prepared.</p>
+            <button
+              ref={destinationBackRef}
+              type="button"
+              onClick={handleBack}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to alley
             </button>
-          </div>
+          </motion.section>
         )}
-      </section>
+      </AnimatePresence>
     </main>
   );
 }

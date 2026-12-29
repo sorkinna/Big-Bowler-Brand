@@ -44,10 +44,12 @@ body {
 
 .environment-scene {
   position: relative;
+  display: grid;
   width: 100%;
   height: 100vh;
   height: 100dvh;
   overflow: hidden;
+  place-items: center;
   padding: env(safe-area-inset-top) env(safe-area-inset-right)
     env(safe-area-inset-bottom) env(safe-area-inset-left);
   background: var(--bbb-near-black);
@@ -55,8 +57,7 @@ body {
 
 .environment-scene__frame {
   position: relative;
-  width: 100%;
-  height: 100%;
+  flex: none;
   overflow: hidden;
 }
 
@@ -69,11 +70,19 @@ body {
 }
 
 .environment-scene__plane {
-  position: absolute;
-  top: 50%;
-  left: 50%;
+  position: relative;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  transform: translate(-50%, -50%);
+}
+
+.environment-camera__content {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
 }
 
 .environment-scene__overlays {
@@ -86,6 +95,11 @@ body {
 .environment-hotspots {
   position: absolute;
   inset: 0;
+}
+
+.environment-hotspots--inactive {
+  visibility: hidden;
+  pointer-events: none;
 }
 
 .environment-hotspot {
@@ -164,38 +178,57 @@ body {
   white-space: nowrap;
 }
 
-.environment-selection {
+.environment-destination {
   position: absolute;
   z-index: 3;
-  bottom: max(12px, env(safe-area-inset-bottom));
-  left: 50%;
-  display: flex;
-  min-height: 38px;
-  align-items: center;
-  gap: 8px;
-  padding: 5px 6px 5px 12px;
-  transform: translateX(-50%);
-  border: 1px solid rgb(197 138 58 / 72%);
-  border-radius: 4px;
-  background: rgb(16 13 12 / 94%);
+  right: 16px;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  left: 16px;
+  width: min(360px, calc(100% - 32px));
+  max-height: calc(100dvh - env(safe-area-inset-top) - 32px);
+  margin-inline: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 16px;
+  border: 1px solid rgb(197 138 58 / 78%);
+  border-radius: 5px;
+  background: rgb(31 22 18 / 96%);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 38%);
   color: var(--bbb-cream);
-  font-size: 13px;
-  white-space: nowrap;
 }
 
-.environment-selection button {
-  display: grid;
-  width: 28px;
-  height: 28px;
-  place-items: center;
+.environment-destination h1 {
+  margin: 0 0 5px;
+  color: var(--bbb-cream);
+  font-size: 19px;
+  font-weight: 500;
+  line-height: 1.2;
+}
+
+.environment-destination p {
+  margin: 0 0 13px;
+  color: rgb(232 216 183 / 78%);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.environment-destination button {
+  display: inline-flex;
+  min-height: 36px;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
   border: 0;
   border-radius: 3px;
-  background: transparent;
+  background: var(--bbb-burgundy);
   color: var(--bbb-cream);
   cursor: pointer;
+  font: inherit;
+  font-size: 13px;
 }
 
-.environment-selection button:focus-visible {
+.environment-destination button:focus-visible,
+.environment-destination h1:focus-visible {
   outline: 2px solid #fff0c8;
   outline-offset: 1px;
 }

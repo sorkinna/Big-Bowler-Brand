@@ -12,6 +12,8 @@ import type {
 type EnvironmentHotspotsProps = {
   hotspots: readonly EnvironmentHotspot[];
   onSelect: (hotspot: EnvironmentHotspot) => void;
+  disabled?: boolean;
+  visible?: boolean;
 };
 
 const debugColors: Record<HotspotId, string> = {
@@ -41,6 +43,8 @@ function getServerDebugQuerySnapshot() {
 export default function EnvironmentHotspots({
   hotspots,
   onSelect,
+  disabled = false,
+  visible = true,
 }: EnvironmentHotspotsProps) {
   const debugMode = useSyncExternalStore(
     subscribeToDebugQuery,
@@ -75,11 +79,14 @@ export default function EnvironmentHotspots({
     tapTimeoutRef.current = setTimeout(() => setTappedId(null), 700);
   }
 
-  const contextId = hoveredId ?? focusedId ?? tappedId;
+  const contextId = visible ? (hoveredId ?? focusedId ?? tappedId) : null;
   const contextHotspot = hotspots.find((hotspot) => hotspot.id === contextId);
 
   return (
-    <div className="environment-hotspots">
+    <div
+      className={`environment-hotspots${visible ? "" : " environment-hotspots--inactive"}`}
+      aria-hidden={!visible}
+    >
       <svg
         className="environment-scene__overlays"
         viewBox={environmentScene.viewBox}
@@ -113,6 +120,7 @@ export default function EnvironmentHotspots({
                   fillOpacity={debugMode ? 0.24 : 0}
                   stroke={debugMode ? debugColor : "transparent"}
                   strokeWidth={debugMode ? 0.0025 : 0.003}
+                  pointerEvents={disabled ? "none" : "all"}
                   vectorEffect="non-scaling-stroke"
                   onPointerEnter={(event) => {
                     if (event.pointerType === "mouse") setHoveredId(hotspot.id);
@@ -121,6 +129,7 @@ export default function EnvironmentHotspots({
                     if (event.pointerType === "mouse") setHoveredId(null);
                   }}
                   onClick={() => {
+                    if (disabled) return;
                     onSelect(hotspot);
                     showTapFeedback(hotspot.id);
                   }}
@@ -159,7 +168,7 @@ export default function EnvironmentHotspots({
         </span>
       )}
 
-      {debugMode && (
+      {debugMode && visible && (
         <output className="environment-hotspots__coordinates" aria-live="polite">
           {pointerPoint
             ? `Scene x ${pointerPoint.x.toFixed(3)} · y ${pointerPoint.y.toFixed(3)}`
@@ -175,7 +184,9 @@ export default function EnvironmentHotspots({
           <button
             key={hotspot.id}
             type="button"
+            data-hotspot-button={hotspot.id}
             aria-label={`${hotspot.name}. ${hotspot.accessibleDescription}`}
+            disabled={disabled}
             onFocus={() => setFocusedId(hotspot.id)}
             onBlur={() => setFocusedId(null)}
             onClick={() => onSelect(hotspot)}

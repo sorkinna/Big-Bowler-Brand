@@ -6,11 +6,21 @@ import type {
 export const environmentArtwork: EnvironmentArtwork = {
   src: "/images/environment/alley-reference.png",
   alt: "A vintage neighborhood bowling alley, home of the Big Bowler Brand club",
+  width: 942,
+  height: 1670,
 };
 
 export const environmentScene = {
   viewBox: "0 0 1 1",
   preserveAspectRatio: "none",
+} as const;
+
+export const environmentCameraSettings = {
+  defaultZoom: 1,
+  transitionDuration: 0.72,
+  returnDuration: 0.58,
+  destinationDuration: 0.2,
+  easing: [0.22, 1, 0.36, 1] as [number, number, number, number],
 } as const;
 
 export const environmentHotspots = [
