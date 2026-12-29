@@ -18,6 +18,8 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 # Big Bowler Brand (BBB)
 
+Before substantial assignments, read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for approved decisions, verified implementation status, the roadmap, and development workflow.
+
 ## Product vision
 
 BBB is a private bowling club application for recreational bowlers who meet approximately every Thursday or every other Thursday. The homepage is an interactive, realistic vintage neighborhood bowling alley that should feel like entering a video game environment, not a conventional website or administrative dashboard.
