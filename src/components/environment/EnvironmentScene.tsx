@@ -5,7 +5,6 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import EnvironmentCamera from "@/components/environment/EnvironmentCamera";
 import EnvironmentBackground from "@/components/environment/EnvironmentBackground";
-import CRTScoreboards from "@/components/environment/CRTScoreboards";
 import EnvironmentHotspots from "@/components/environment/EnvironmentHotspots";
 import StrikeAnimationPreview from "@/components/strike-animations/StrikeAnimationPreview";
 import {
@@ -151,8 +150,7 @@ export default function EnvironmentScene() {
               reducedMotion={shouldReduceMotion === true}
               onAnimationComplete={handleCameraComplete}
             >
-              <EnvironmentBackground onLoad={setArtworkSize} />
-              <CRTScoreboards />
+              <EnvironmentBackground onLoad={setArtworkSize} cameraActive={cameraActive} />
               <EnvironmentHotspots
                 hotspots={environmentHotspots}
                 disabled={phase !== "idle"}

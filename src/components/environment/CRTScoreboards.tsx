@@ -197,14 +197,26 @@ function ScoreGrid({
   );
 }
 
-export default function CRTScoreboards() {
+type CRTProps = {
+  // Undefined selects the illustrative homepage clock. Null shows the score.
+  strikeElapsed?: number | null;
+  updated?: boolean;
+};
+
+export default function CRTScoreboards({ strikeElapsed, updated }: CRTProps) {
   const debugMode = useSyncExternalStore(
     subscribeToCRTDebug,
     getCRTDebugSnapshot,
     getServerCRTDebugSnapshot,
   );
   const reducedMotion = useReducedMotion();
-  const elapsed = useStrikeTimeline(reducedMotion);
+  const elapsed = useStrikeTimeline(strikeElapsed !== undefined || reducedMotion);
+  const { laneOneAnimationStart, animationDuration, updatedScoreStart } =
+    strikeTimelineSettings;
+  const offset = elapsed - laneOneAnimationStart;
+  const celebration = strikeElapsed === undefined
+    ? (offset >= 0 && offset < animationDuration ? offset : null)
+    : strikeElapsed;
   usePreloadDuneAssets();
 
   return (
@@ -221,17 +233,8 @@ export default function CRTScoreboards() {
         const reflectionId = `crt-reflection-${screen.id}`;
         const scanlineId = `crt-scanlines-${screen.id}`;
         const screenBounds = screen.bounds;
-        const laneOneAnimationStart =
-          strikeTimelineSettings.laneOneAnimationStart;
-        const laneOneAnimationEnd =
-          laneOneAnimationStart + strikeTimelineSettings.animationDuration;
-        const laneOneAnimationActive =
-          screen.id === "lane-1" &&
-          elapsed >= laneOneAnimationStart &&
-          elapsed < laneOneAnimationEnd;
         const laneOneScoreUpdated =
-          screen.id === "lane-1" &&
-          elapsed >= strikeTimelineSettings.updatedScoreStart;
+          screen.id === "lane-1" && (updated ?? elapsed >= updatedScoreStart);
 
         return (
           <svg
@@ -274,10 +277,10 @@ export default function CRTScoreboards() {
             </defs>
 
             <g clipPath={`url(#${clipId})`}>
-              {laneOneAnimationActive ? (
+              {screen.id === "lane-1" && celebration !== null ? (
                 <StrikeAnimationPlayer
                   animationId="the-spice-must-bowl"
-                  elapsed={elapsed - laneOneAnimationStart}
+                  elapsed={celebration}
                 />
               ) : (
                 <>

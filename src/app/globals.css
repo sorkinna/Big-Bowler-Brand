@@ -472,3 +472,50 @@ body {
     transition: none;
   }
 }
+
+.video-preview {
+  position: fixed;
+  z-index: 10;
+  top: max(6px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  width: min(350px, 96vw);
+  padding: 6px;
+  border-radius: 6px;
+  background: rgb(16 13 12 / 90%);
+  color: var(--bbb-cream);
+  font: 12px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+
+.video-preview button {
+  padding: 7px;
+  border-radius: 4px;
+  background: var(--bbb-burgundy);
+  cursor: pointer;
+}
+
+.video-preview input {
+  width: 100%;
+  accent-color: var(--bbb-amber);
+}
+
+@media (max-height: 540px) and (orientation: landscape) {
+  .video-preview {
+    left: max(4px, env(safe-area-inset-left));
+    transform: none;
+    width: 19vw;
+  }
+}
+
+.video-preview input[type="number"] {
+  width: 5em;
+  margin-left: 4px;
+  padding: 3px;
+  background: #38251c;
+}

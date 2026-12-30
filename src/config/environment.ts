@@ -24,6 +24,8 @@ export const environmentCameraSettings = {
   easing: [0.22, 1, 0.36, 1] as [number, number, number, number],
 } as const;
 
+export const videoScoreboardSettings = { reactionDelay: 1.75 };
+
 export const strikeTimelineSettings = {
   cycleDuration: 22,
   laneOneAnimationStart: 8,

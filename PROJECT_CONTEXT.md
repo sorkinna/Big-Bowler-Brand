@@ -16,9 +16,9 @@ Keep the fixed-camera 2.5D composition. Navigation moves the whole scene togethe
 | Trophy cabinet | Hall of Fame | Club records, achievements, championships and recurring honors |
 | Bulletin board | Club News | Bowling nights, events and announcements |
 
-## Verified implementation through 04B
+## Verified implementation through the video prototype
 
-Source baseline at `5dfad9f`. The README predates the interactive layers. The background is still a PNG. Scores are sample data and destination dialogs are placeholders.
+The README predates the interactive layers. The default background remains the approved PNG. Scores are sample data and destination dialogs are placeholders.
 
 - **01 — Scene.** `src/app/page.tsx` renders `EnvironmentScene`. In `src/components/environment/`, the scene measures the safe-area-aware frame with ResizeObserver and fits the entire artwork inside it. Configured dimensions initialize the layout and `EnvironmentBackground` reports natural image dimensions on load. See `src/app/globals.css`, `src/config/environment.ts` and `src/types/environment.ts` for styling, geometry and contracts. Scene positions use 0–1 coordinates relative to the fitted artwork on both axes.
 - **02 — Interaction.** `EnvironmentHotspots` maps six SVG polygons to five destinations, with pointer feedback and keyboard-accessible buttons. Both monitor polygons share one action.
@@ -28,18 +28,36 @@ Source baseline at `5dfad9f`. The README predates the interactive layers. The ba
 
 **The Spice Must Bowl** lasts 5.5 seconds. Keep the desert and ten pins, one continuous offscreen-left to offscreen-right pass by the worm and caped bowling ball, scattering pins, then the gold STRIKE title and subtitle. Sprites live in `public/images/strike-animations/dune/`. Extra assets do not imply missing work. Do not revive alternate poses, emergence clipping, complex deformation or elaborate dust effects.
 
-The provisional `useStrikeTimeline` in `CRTScoreboards` uses performance time and animation frames, quantized to 30 fps. It pauses while hidden and skips automatic playback under reduced motion. Each 22-second cycle shows the Lane 1 celebration from 8.0 to 13.5 seconds, then the updated score until reset. Lane 2 stays static. Duration appears in both the registry and timeline settings, with a separate score-update cue.
+On the normal homepage, `useStrikeTimeline` in `CRTScoreboards` uses performance time and animation frames, quantized to 30 fps. It pauses while hidden and skips automatic playback under reduced motion. Each 22-second cycle shows the Lane 1 celebration from 8.0 to 13.5 seconds, then the updated score until reset. Lane 2 stays static. Duration appears in both the registry and timeline settings, with a separate score-update cue.
 
 Development only, via `npm run dev` — `/?debug=hotspots` shows geometry, `/?debug=crt` shows calibration and `/?debug=strike` offers play, pause, replay, scrubbing and looping.
 
-## Proposed Assignment 05 — animated alley
+### 05A and experimental 05B — development only
 
-No footage or media synchronization is implemented. Aim for a seamless Lane 1 loop beneath the existing overlays. Keep the recorded viewpoint locked even as navigation transforms the scene.
+The owner approved the technical integration. The first AI clip remains experimental. Bowling mechanics and the loop cut are unapproved. Run `npm run dev` and open `/?debug=video`. Pause, scrub or restart and use Show still / Show video to compare without changing playback position. The controls render outside the camera and hide during navigation.
 
-1. **05A** — Test image-to-video for a credible approach, release and follow-through. Review motion and compare static landmarks against the approved image before extending the sequence. If geometry or anatomy drifts, consider compositing, offline Blender rendering or a hybrid. A prior Blender prototype struggled with camera alignment and character movement.
-2. **05B** — Evaluate usable footage inside the same fitted background bounds. Preserve the PNG as a fallback. Check monitor edges, signage, lane lines, foreground occlusion and hotspot alignment at rest and zoomed. Keep video clear of pointer input and CRT graphics out of the footage.
+`EnvironmentBackground` keeps the PNG mounted. `PrototypeVideo.tsx` layers a muted inline loop beneath CRTs and hotspots only in video debug mode. The 720 × 1280, 24 fps H.264 clip at `public/videos/environment/bowler-prototype.mp4` runs about 8.04 seconds. Centered contain fitting leaves thin PNG edges. Preserve the approved geometry even if footage drifts. Playback pauses in hidden tabs, respects reduced motion and falls back to the PNG on failure. Show still only changes visibility and keeps the preview clock running.
+
+### Video-driven CRT synchronization — implemented in development
+
+- `src/config/bowlers.ts` registers only `prototype`. Each bowler has an ID, display name, video path and impact cue in seconds. Thumbnail, release, pinsetter reset, ball return and final-frame hold are optional.
+- The provisional impact is **5.40 s**. Lane 1 pins appear upright at 5.375 s and react by 5.417 s. The physical event stays separate from the scoreboard reaction delay.
+- `videoScoreboardSettings.reactionDelay` in `src/config/environment.ts` defaults to **1.75 s** for all bowlers. Lane 1 keeps showing scores until `celebrationStart = pinImpact + reactionDelay` (**7.15 s**). Adjust Impact and Reaction delay independently in `/?debug=video` to see the calculated start. Reload to restore defaults.
+- `useVideoTimeline.ts` reads native playback time on animation frames. `PrototypeVideo` derives Lane 1 elapsed time by subtracting the celebration start from environment time and passes it to `CRTScoreboards`, disabling the illustrative clock. Seeking recomputes the current state without firing queued events. Lane 2 stays static. The scene and camera do not own per-frame state.
+- With `holdForStrike` enabled, the cycle ends at the later of media end and celebration start plus the registered celebration duration. Only the final-frame hold uses elapsed performance time. The 8.043 s clip holds about 4.61 s until 12.65 s, then both layers reset. Pause and the environment scrubber work through the hold. Restart preserves play/pause state. Omit the flag for full-length footage.
+
+### Future idea — customizable bowlers
+
+Members might eventually choose different characters, bowling styles and footage with independent event markers. Share the same artwork, hotspots, camera and CRT geometry across clips. No picker, additional characters or saved preference exists.
+
+## Remaining Assignment 05 work
+
+Aim for a seamless Lane 1 loop beneath the existing overlays. Keep the recorded viewpoint locked even as navigation transforms the scene.
+
+1. **05A follow-up** — Refine image-to-video for a credible approach, release and follow-through. Review motion and compare static landmarks against the approved image before extending the sequence. If geometry or anatomy drifts, consider compositing, offline Blender rendering or a hybrid. A prior Blender prototype struggled with camera alignment and character movement.
+2. **05B follow-up** — Evaluate usable footage inside the same fitted background bounds. Preserve the PNG as a fallback. Check monitor edges, signage, lane lines, foreground occlusion and hotspot alignment at rest and zoomed. Keep video clear of pointer input and CRT graphics out of the footage.
 3. **05C** — Complete ball travel, ten-pin impact, pinsetter sweep and reset, ball return and retrieval. Match the ending pose, ball inventory, reflections and pin state to the first frame.
-4. **05D** — Prefer video playback time as the single clock. Measure pin impact and loop length from accepted footage. Derive celebration elapsed time and score change from impact and the selected animation duration. Avoid a second free-running timer. Check stalls, seeks, tab changes and loop boundaries.
+4. **05D follow-up** — Recalibrate impact and loop timing with approved footage, retire the hold when possible and review synchronization on mobile devices.
 
 Review muted inline autoplay, blocked playback, reduced motion, loading failures and mobile decoding cost. Keep the alley navigable with a still image when video is unavailable.
 
