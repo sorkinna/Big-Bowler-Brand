@@ -16,7 +16,7 @@ Keep the fixed-camera 2.5D composition. Navigation moves the whole scene togethe
 | Trophy cabinet | Hall of Fame | Club records, achievements, championships and recurring honors |
 | Bulletin board | Club News | Bowling nights, events and announcements |
 
-## Verified implementation through the video prototype
+## Verified implementation
 
 The README predates the interactive layers. The default background remains the approved PNG. Scores are sample data and destination dialogs are placeholders.
 
@@ -45,6 +45,12 @@ The owner approved the technical integration. The first AI clip remains experime
 - `videoScoreboardSettings.reactionDelay` in `src/config/environment.ts` defaults to **1.75 s** for all bowlers. Lane 1 keeps showing scores until `celebrationStart = pinImpact + reactionDelay` (**7.15 s**). Adjust Impact and Reaction delay independently in `/?debug=video` to see the calculated start. Reload to restore defaults.
 - `useVideoTimeline.ts` reads native playback time on animation frames. `PrototypeVideo` derives Lane 1 elapsed time by subtracting the celebration start from environment time and passes it to `CRTScoreboards`, disabling the illustrative clock. Seeking recomputes the current state without firing queued events. Lane 2 stays static. The scene and camera do not own per-frame state.
 - With `holdForStrike` enabled, the cycle ends at the later of media end and celebration start plus the registered celebration duration. Only the final-frame hold uses elapsed performance time. The 8.043 s clip holds about 4.61 s until 12.65 s, then both layers reset. Pause and the environment scrubber work through the hold. Restart preserves play/pause state. Omit the flag for full-length footage.
+
+### Foreground scoring console — implemented
+
+`ScoringConsole.tsx` renders a decorative monochrome SVG inside `EnvironmentCamera` above both background modes and the overhead CRT layer, below the unchanged hotspots. Competition remains the sole entry point. The welcome, lane status and start prompt are illustrative. No live scoring or lane availability is connected.
+
+`src/config/scoringConsole.ts` normalizes the inset glass bounds (722, 1065, 126 × 82 on the 942 × 1670 reference) and defines the curved clip and text tilt. `ScoringConsole.module.css` styles the phosphor text and cursor. The cursor stays solid under reduced motion. The display uses no playback clock. In development, `/?debug=console` outlines the glass in red and the bounding rectangle in gold, with normalized origin and dimensions.
 
 ### Future idea — customizable bowlers
 
