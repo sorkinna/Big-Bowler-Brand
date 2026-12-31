@@ -5,6 +5,8 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 import EnvironmentCamera from "@/components/environment/EnvironmentCamera";
 import EnvironmentBackground from "@/components/environment/EnvironmentBackground";
+import DestinationShell from "../destinations/DestinationShell";
+import Scoreboard from "../destinations/Scoreboard";
 import ScoringConsole from "./ScoringConsole";
 import EnvironmentHotspots from "@/components/environment/EnvironmentHotspots";
 import StrikeAnimationPreview from "@/components/strike-animations/StrikeAnimationPreview";
@@ -66,7 +68,7 @@ export default function EnvironmentScene() {
       : undefined;
 
   useEffect(() => {
-    if (phase === "approaching" || phase === "destination") {
+    if (phase === "approaching" || (phase === "destination" && selectedHotspot?.destination !== "scoreboard")) {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
@@ -163,7 +165,12 @@ export default function EnvironmentScene() {
         </section>
       )}
       <AnimatePresence initial={false}>
-        {phase === "destination" && selectedHotspot && (
+        {phase === "destination" && selectedHotspot?.destination === "scoreboard" && (
+          <DestinationShell key="scoreboard" title={selectedHotspot.name} onBack={handleBack}>
+            <Scoreboard />
+          </DestinationShell>
+        )}
+        {phase === "destination" && selectedHotspot && selectedHotspot.destination !== "scoreboard" && (
           <motion.section
             key={selectedHotspot.destination}
             className="environment-destination"

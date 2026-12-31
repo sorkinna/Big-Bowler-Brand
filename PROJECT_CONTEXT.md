@@ -8,7 +8,7 @@ Preserve the realistic, lived-in two-lane alley, warm amber light, wood paneling
 
 Keep the fixed-camera 2.5D composition. Navigation moves the whole scene together. Preserve the owner-approved hotspot polygons, camera behavior, CRT placement and appearance, and strike choreography. Keep lanes, seats and ball return noninteractive. Avoid real-time 3D, Three.js and WebGL unless explicitly approved after architectural discussion.
 
-| Object | Current placeholder | Planned purpose |
+| Object | Destination | Planned purpose |
 | --- | --- | --- |
 | Both overhead monitors | Scoreboard | Results, rankings, score history and trends |
 | Scoring console | Competition | Sessions, manual or balanced teams, matchups, handicaps, final scores and results |
@@ -18,7 +18,7 @@ Keep the fixed-camera 2.5D composition. Navigation moves the whole scene togethe
 
 ## Verified implementation
 
-The README predates the interactive layers. The default background remains the approved PNG. Scores are sample data and destination dialogs are placeholders.
+The README predates the interactive layers. The default background remains the approved PNG. The alley CRTs use sample scores. Scoreboard opens real historical standings. Other destinations still show placeholders.
 
 - **01 — Scene.** `src/app/page.tsx` renders `EnvironmentScene`. In `src/components/environment/`, the scene measures the safe-area-aware frame with ResizeObserver and fits the entire artwork inside it. Configured dimensions initialize the layout and `EnvironmentBackground` reports natural image dimensions on load. See `src/app/globals.css`, `src/config/environment.ts` and `src/types/environment.ts` for styling, geometry and contracts. Scene positions use 0–1 coordinates relative to the fitted artwork on both axes.
 - **02 — Interaction.** `EnvironmentHotspots` maps six SVG polygons to five destinations, with pointer feedback and keyboard-accessible buttons. Both monitor polygons share one action.
@@ -67,9 +67,36 @@ Aim for a seamless Lane 1 loop beneath the existing overlays. Keep the recorded 
 
 Review muted inline autoplay, blocked playback, reduced motion, loading failures and mobile decoding cost. Keep the alley navigable with a still image when video is unavailable.
 
+## First functional priority — historical Scoreboard
+
+### Implemented — full-screen Leaderboard
+
+Both monitor hotspots open the same Scoreboard after the camera approach. `src/components/destinations/DestinationShell.tsx` uses a full-viewport native modal outside the camera. The alley stays mounted during navigation. Back and Escape return through the scene’s existing camera and hotspot focus restoration. The shell can host other destinations later.
+
+The server-only `src/lib/history.server.ts` provider selects JSON (local default) or Supabase via `BBB_HISTORY_PROVIDER`. The owner approved Leaderboard functionality. Visuals remain provisional. `src/types/history.ts` describes the import records. `GET /api/scoreboard` uses `src/lib/leaderboard.ts` to send only per-season and all-time player and club aggregates. No game IDs, worksheets, cell references or workbook contents are sent. Missing data shows an unavailable state. The endpoint has no authentication, so keep deployments with real standings private.
+
+`Scoreboard.tsx` defaults to all seasons, no minimum and descending average. Minimum games (0, 10, 25 or 50) filter only standings within the selected scope. Averages use total pins divided by individual games. Rankings compare unrounded values, share ranks on exact ties and order tied players alphabetically. High score, game count and pin total are alternate descending sorts. The pins column appears when sorting by pins.
+
+**Next** — Game History, Bowling Nights and Trends are placeholder tabs. Add scoped provider queries when those views are designed. Remote setup, owner-approved seeding and application authorization remain outstanding.
+
+### Shared Supabase project — prepared locally
+
+BBB shares the Survivor Fantasy project. All BBB objects belong exclusively to `bbb`. Preserve Survivor, Auth configuration, existing exposed schemas and shared privileges. Never reset or automatically push migrations. See [manual setup and verification](db/bbb/README.md). The migration and offline seed generator are ready for owner review. No remote execution is implied.
+
+The official server-only client uses `BBB_SUPABASE_URL` and `BBB_SUPABASE_SECRET_KEY`, explicitly targets `bbb`, and reads through the Data API without JSON fallback on failure. RLS is enabled by migration with no anonymous or authenticated grants. The project-wide secret may access both apps. Protect the Scoreboard API before public deployment. Seed only after calendar confirmation and explicit owner approval.
+
+### Offline historical import
+
+From the repository root with Python 3.10+ (standard library), run `python3 scripts/import_bowling.py`, then `python3 scripts/verify_bowling.py`. Keep the original `data/source/Bowling.xlsx` read-only. The source and `data/normalized/` outputs are Git-ignored and must stay outside public assets. The importer validates before replacing `history.json` and `summary.json`. If it fails, previous output may remain. The independent verifier scans numeric literals outside formulas and reconstructs years by month rollover to compare every source cell.
+
+- Import Seasons 1–5 only. Skip A&J entirely, ignore blank cells and dashes, and exclude formulas, averages, best-game rows and leaderboard snapshots. Averages weight each game equally.
+- Merge Nick into Sorkin, Robert into Rob and Ryan into Powers. Keep all other headers distinct, including Nock. Review new names with the owner before updating the roster or aliases.
+- Game labels omit years. December 2022 is confirmed. The working interpretation uses consecutive fall starts in 2022–2026 with January rollovers. Season 3 games say November 21 while a leaderboard snapshot says November 22. Use the game labels. Review year assignments with the owner before seeding.
+- Typed Python records use canonical player IDs, season plus ISO date for sessions, and season plus source cell for game scores. Preserve worksheet, cell, integer scores from 0–300 and null game numbers for `Game ?`. Equal scores in separate cells remain separate games. Reimporting the same layout produces stable IDs. Reconcile moved cells before using a restructured workbook for incremental updates.
+
 ## Later club functionality
 
-Build the destination features in the table after the homepage, including shareable results. MVP uses standard bowling and final game scores. Live frame scoring and novelty modes are out of scope. Rating and handicap formulas, schema, authentication and final destination designs remain open. Supabase/PostgreSQL, Vercel deployment and Vitest for appropriate unit tests are planned. No persistence or authentication is implemented.
+Build the destination features in the table after the homepage, including shareable results. MVP uses standard bowling and final game scores. Live frame scoring and novelty modes are out of scope. Rating and handicap formulas, schema, authentication and final destination designs remain open. Supabase read support is prepared. Vercel deployment, authentication and Vitest for appropriate unit tests remain planned.
 
 ## Development workflow
 

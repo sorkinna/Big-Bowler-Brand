@@ -27,3 +27,7 @@ npm run build
 - Future video, CRT treatments, camera transforms, and interactive SVG layers should share the artwork plane so they remain registered to the image at every viewport size.
 
 The approved image is `public/images/environment/alley-reference.png`. Its native dimensions are read from the loaded image, so the scene preserves its aspect ratio without requiring a guessed ratio in configuration.
+
+## Historical Scoreboard
+
+Use Node 24 for the verification scripts. Local development defaults to the private JSON export. See [BBB database setup](db/bbb/README.md) for the shared Supabase project, review-only migration, calendar confirmation and offline seed dry run. Keep the application private until the Scoreboard API is protected.

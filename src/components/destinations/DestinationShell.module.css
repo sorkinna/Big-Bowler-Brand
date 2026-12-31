@@ -1,0 +1,52 @@
+.shell {
+  --gold: #f2c471;
+  --cream: #fff1cf;
+  --muted: #b3c5dc;
+  --rule: #304971;
+  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  position: fixed;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  border: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: radial-gradient(ellipse at 50% 0, #173975, transparent 65%), #071430;
+  color: var(--cream);
+  font: 16px/1.4 Arial, sans-serif;
+  padding: max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right))
+    max(40px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+
+.shell::backdrop { background: transparent; }
+.shell :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+.shell button, .shell select { cursor: pointer; }
+.content { max-width: 930px; margin: 0 auto; }
+.header, .header button, .shell h1 { display: flex; align-items: center; }
+.header { justify-content: space-between; font-size: 14px; }
+.header button { gap: 6px; min-height: 44px; }
+.header span {
+  text-transform: uppercase;
+  font: bold clamp(10px, 2.8vw, 13px) var(--mono);
+  letter-spacing: .14em;
+  color: var(--gold);
+}
+.shell h1 {
+  gap: .35em;
+  font: italic 1000 clamp(32px, 8vw, 64px)/1 "Arial Black", Arial, sans-serif;
+  letter-spacing: -.045em;
+  text-transform: uppercase;
+  margin: 12px 0 20px;
+  text-shadow: 0 3px #31569a;
+}
+.shell h1::after {
+  content: "";
+  flex: 1;
+  height: .4em;
+  transform: skew(-18deg);
+  background: linear-gradient(var(--gold) 0 24%, transparent 24% 38%,
+    #d99754 38% 62%, transparent 62% 76%, #b45344 76%);
+}
