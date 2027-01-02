@@ -1,0 +1,68 @@
+.trends { margin-top: 14px; min-width: 0; }
+.filters {
+  display: flex;
+  align-items: end;
+  gap: 8px;
+  margin: 10px 0;
+}
+.filters label {
+  flex: 1 1 0;
+  min-width: 0;
+  max-width: 230px;
+  color: var(--muted);
+  font: bold 12px var(--mono);
+  text-transform: uppercase;
+}
+.filters select { display: block; width: 100%; margin-top: 5px; }
+.missing { color: var(--muted); font-size: 14px; margin: 12px 0; }
+.chart { margin-top: 14px; }
+.chart figcaption {
+  margin: 0 0 8px;
+  text-transform: uppercase;
+  font: bold 14px var(--mono);
+  letter-spacing: .06em;
+}
+.chart svg {
+  display: block;
+  background: #071632;
+  border-block: 1px solid var(--rule);
+  cursor: crosshair;
+  touch-action: pan-y pinch-zoom;
+}
+.chart text { fill: var(--muted); font: 12px var(--mono); }
+.nav, .detail {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 5px;
+  border-bottom: 1px solid var(--rule);
+  font-size: 14px;
+}
+.nav button { min-width: 68px; }
+.nav button:disabled { color: #91a2bf; cursor: default; }
+.detail { align-items: baseline; padding: 10px 0; }
+.detail div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: end;
+  gap: 6px 14px;
+  font: 14px var(--mono);
+}
+.detail span { white-space: nowrap; }
+@media (max-width: 480px) {
+  .detail { display: block; }
+  .detail div { margin-top: 6px; justify-content: start; }
+}
+
+/* Keep the longer chart name visible alongside the player picker. */
+.trends select[aria-label="Chart type"] { flex-basis: 82px; }
+@media (max-width: 360px) {
+  .trends > div:has(> select[aria-label="Chart type"]) {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .trends select[aria-label="Chart type"], .trends select[aria-label="Add player"] {
+    flex: none;
+    max-width: none;
+  }
+}

@@ -20,6 +20,10 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 Before substantial assignments, read [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md) for approved decisions, verified implementation status, the roadmap, and development workflow.
 
+## Permanent development principle
+
+Real-world examples are regression fixtures, not application assumptions. Implement generalized behavior based on domain rules, structured data and explicit validation. Never hardcode player names, aliases, lane numbers, game counts, scoreboard layouts or attendance patterns from test fixtures into production logic.
+
 ## Product vision
 
 BBB is a private bowling club application for recreational bowlers who meet approximately every Thursday or every other Thursday. The homepage is an interactive, realistic vintage neighborhood bowling alley that should feel like entering a video game environment, not a conventional website or administrative dashboard.

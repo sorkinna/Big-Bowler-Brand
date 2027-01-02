@@ -1,6 +1,6 @@
 .tabs {
   display: grid;
-  grid-template-columns: 1.1fr 1.08fr 1.18fr .74fr;
+  grid-template-columns: 1.18fr 1fr .95fr .8fr;
   border-bottom: 1px solid #59729a;
 }
 .tabs button {
@@ -24,14 +24,29 @@
   letter-spacing: .06em;
   color: var(--muted);
 }
-.scope select, .filters select {
-  font: 500 14px Arial, sans-serif;
+/* Game History is the reference for controls in every Scoreboard panel. */
+.panel {
+  --control-height: 44px;
+}
+.panel select {
+  box-sizing: border-box;
+  min-width: 0;
+  height: var(--control-height);
+  padding: 0 7px;
   color: var(--cream);
   background: #122b54;
   border: 1px solid #607ba3;
   border-radius: 4px;
-  padding: 0 7px;
-  min-height: 40px;
+  font: 14px/40px Arial, sans-serif;
+}
+.action {
+  min-height: var(--control-height);
+  padding: 0;
+  font: bold 14px/1.4 Arial, sans-serif;
+  color: var(--gold);
+}
+@media (max-width: 480px) {
+  .action { font-size: 13px; }
 }
 .summary {
   display: grid;
@@ -51,7 +66,7 @@
 }
 .filters { margin-top: 24px; }
 .filters label { flex: 1; min-width: 0; letter-spacing: .025em; }
-.filters select { display: block; width: 100%; margin-top: 6px; }
+.filters select { min-width: 0; max-width: 100%; display: block; width: 100%; margin-top: 6px; }
 .note { font-size: 12px; color: var(--muted); margin: 10px 0 16px; }
 .notice { text-align: center; color: var(--cream); padding: 44px 10px; }
 .table {
@@ -76,7 +91,6 @@
   .table th, .table td { padding-inline: 2px; }
   .table thead { font-size: 10px; }
   .filters label { font-size: 11px; }
-  .filters select { font-size: 13px; padding-inline: 3px; }
 }
 @media (min-width: 700px) {
   .filters label { flex: 0 1 220px; }

@@ -7,6 +7,7 @@
   position: fixed;
   inset: 0;
   margin: 0;
+  box-sizing: border-box;
   width: 100%;
   height: 100dvh;
   max-width: none;
@@ -24,7 +25,8 @@
 .shell::backdrop { background: transparent; }
 .shell :focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
 .shell button, .shell select { cursor: pointer; }
-.content { max-width: 930px; margin: 0 auto; }
+.content { width: min(100%, 930px); margin: 0 auto; }
+.content, .content [role="tabpanel"] { min-width: 0; max-width: 100%; }
 .header, .header button, .shell h1 { display: flex; align-items: center; }
 .header { justify-content: space-between; font-size: 14px; }
 .header button { gap: 6px; min-height: 44px; }
@@ -49,4 +51,18 @@
   transform: skew(-18deg);
   background: linear-gradient(var(--gold) 0 24%, transparent 24% 38%,
     #d99754 38% 62%, transparent 62% 76%, #b45344 76%);
+}
+
+.shell[data-terminal] {
+  --muted: #abc5b7;
+  --rule: #365849;
+  background: radial-gradient(ellipse at top, #193b31, transparent 65%), #0a1714;
+}
+.shell[data-terminal] h1 {
+  font-size: clamp(28px, 7vw, 44px);
+  text-shadow: 0 3px #285449;
+  margin: 8px 0 18px;
+}
+.shell[data-terminal] h1::after {
+  background: linear-gradient(#a2e3ae 0 25%,transparent 25% 38%,#69ae87 38% 62%,transparent 62% 76%,var(--gold) 76%);
 }

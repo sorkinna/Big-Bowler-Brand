@@ -6,6 +6,7 @@ import { ArrowLeft } from "lucide-react";
 import EnvironmentCamera from "@/components/environment/EnvironmentCamera";
 import EnvironmentBackground from "@/components/environment/EnvironmentBackground";
 import DestinationShell from "../destinations/DestinationShell";
+import Competition from "../destinations/competition/Competition";
 import Scoreboard from "../destinations/Scoreboard";
 import ScoringConsole from "./ScoringConsole";
 import EnvironmentHotspots from "@/components/environment/EnvironmentHotspots";
@@ -34,6 +35,7 @@ export default function EnvironmentScene() {
   const [selectedHotspot, setSelectedHotspot] =
     useState<EnvironmentHotspot | null>(null);
   const [phase, setPhase] = useState<CameraPhase>("idle");
+  const fullScreen = selectedHotspot?.destination === "scoreboard" || selectedHotspot?.destination === "competition";
   const shouldReduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -68,7 +70,7 @@ export default function EnvironmentScene() {
       : undefined;
 
   useEffect(() => {
-    if (phase === "approaching" || (phase === "destination" && selectedHotspot?.destination !== "scoreboard")) {
+    if (phase === "approaching" || (phase === "destination" && !fullScreen)) {
       const handleKeyDown = (event: KeyboardEvent) => {
         if (event.key !== "Escape") return;
         event.preventDefault();
@@ -79,7 +81,7 @@ export default function EnvironmentScene() {
       window.addEventListener("keydown", handleKeyDown);
       return () => window.removeEventListener("keydown", handleKeyDown);
     }
-  }, [phase, selectedHotspot]);
+  }, [phase, selectedHotspot, fullScreen]);
 
   useEffect(() => {
     if (phase === "destination") {
@@ -165,12 +167,17 @@ export default function EnvironmentScene() {
         </section>
       )}
       <AnimatePresence initial={false}>
-        {phase === "destination" && selectedHotspot?.destination === "scoreboard" && (
-          <DestinationShell key="scoreboard" title={selectedHotspot.name} onBack={handleBack}>
-            <Scoreboard />
+        {phase === "destination" && selectedHotspot && fullScreen && (
+          <DestinationShell
+            key={selectedHotspot.destination}
+            terminal={selectedHotspot.destination === "competition"}
+            title={selectedHotspot.name}
+            onBack={handleBack}
+          >
+            {selectedHotspot.destination === "competition" ? <Competition /> : <Scoreboard />}
           </DestinationShell>
         )}
-        {phase === "destination" && selectedHotspot && selectedHotspot.destination !== "scoreboard" && (
+        {phase === "destination" && selectedHotspot && !fullScreen && (
           <motion.section
             key={selectedHotspot.destination}
             className="environment-destination"

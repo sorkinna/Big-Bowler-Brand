@@ -1,4 +1,5 @@
--- Read-only. First result must contain 12 rows, all passing.
+-- Read-only. First result must contain 12 rows after 001 or 15 after 002, all passing.
+-- After 003 also run verify-competition.sql for function grants and workbook-only checks.
 with access_check as (
   select r.rolname, c.relname, c.relrowsecurity,
     has_schema_privilege(r.oid, n.oid, 'USAGE') as can_use,
@@ -14,7 +15,8 @@ with access_check as (
     and r.rolname in ('anon', 'authenticated', 'service_role')
 )
 select *, relrowsecurity and not can_create and not can_write and not column_write
-  and can_read = (rolname = 'service_role') and can_use = can_read
+  and can_use = (rolname = 'service_role')
+  and can_read = (rolname = 'service_role' and relname in ('players','seasons','bowling_sessions','game_scores','accounts'))
   and column_read = can_read as pass
 from access_check order by rolname, relname;
 

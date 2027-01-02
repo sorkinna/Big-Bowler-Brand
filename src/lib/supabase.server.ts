@@ -2,7 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import type { BowlingHistory } from "@/types/history";
 
-function createHistoryClient() {
+export function createBbbServiceClient() {
   const url = process.env.BBB_SUPABASE_URL;
   const key = process.env.BBB_SUPABASE_SECRET_KEY;
   if (!url || !/^https:\/\/[a-z0-9-]+\.supabase\.co\/?$/.test(url) ||
@@ -16,25 +16,17 @@ function createHistoryClient() {
 }
 
 export async function loadSupabaseHistory(): Promise<BowlingHistory> {
-  const client = createHistoryClient();
+  // One statement snapshot, including when a game publication commits mid-read.
+  const { data, error } = await createBbbServiceClient().rpc("history_snapshot");
+  if (error || !Array.isArray(data?.players) || !Array.isArray(data?.sessions) ||
+      !Array.isArray(data?.gameScores)) throw new Error("BBB history snapshot unavailable");
+  return data;
+}
 
-  async function read<T>(table: "players" | "bowling_sessions" | "game_scores", fields: string) {
-    const rows: T[] = [];
-    // Use the actual page length, even when the shared project's row cap is lower.
-    for (;;) {
-      const { data, error } = await client.from(table).select(fields)
-        .order("id").range(rows.length, rows.length + 499);
-      if (error) throw new Error(`Cannot read bbb.${table} (${error.code})`);
-      if (!data.length) return rows;
-      rows.push(...(data as unknown as T[]));
-    }
-  }
-
-  const [players, sessions, gameScores] = await Promise.all([
-    read<BowlingHistory["players"][number]>("players", "id,displayName:display_name"),
-    read<BowlingHistory["sessions"][number]>("bowling_sessions", "id,season:season_id,date:session_date"),
-    read<BowlingHistory["gameScores"][number]>("game_scores",
-      "id,playerId:player_id,sessionId:session_id,gameNumber:game_number,score,worksheet,cell"),
-  ]);
-  return { players, sessions, gameScores };
+// This client never carries a browser session. Only call with a verified Auth ID.
+export async function findAccount(userId: string) {
+  const { data, error } = await createBbbServiceClient().from("accounts")
+    .select("role,player_id").eq("user_id", userId).maybeSingle();
+  if (error) throw new Error("BBB account lookup unavailable");
+  return data;
 }

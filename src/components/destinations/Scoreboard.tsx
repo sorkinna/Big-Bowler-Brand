@@ -2,9 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { average, rankPlayers, type Board, type Metric } from "@/lib/leaderboard";
+import Trends from "./Trends";
+import Compare from "./Compare";
+import { GameHistory } from "./HistoryTabs";
 import styles from "./Scoreboard.module.css";
 
-const tabs = ["Leaderboard", "Game History", "Bowling Nights", "Trends"];
+const tabs = ["Leaderboard", "Game History", "Compare", "Trends"];
 const metrics = {
   average: "Average score",
   high: "Highest score",
@@ -62,17 +65,22 @@ export default function Scoreboard() {
       {tabs.map((tab, index) => (
         <section
           key={tab}
+          className={styles.panel}
           role="tabpanel"
           id={`board-panel-${index}`}
           aria-labelledby={`board-tab-${index}`}
           hidden={active !== index}
         >
-          {index !== 0 ? (
-            <p className={styles.notice}>{tab} is coming soon.</p>
+          {index === 1 ? (
+            active === index && <GameHistory />
           ) : boards === null ? (
             <p role="status" className={styles.notice}>Loading standings…</p>
           ) : !boards[0]?.club.games ? (
             <p role="status" className={styles.notice}>Bowling history is unavailable. Check back later.</p>
+          ) : index === 3 ? (
+            <Trends boards={boards} active={active === index} />
+          ) : index === 2 ? (
+            <Compare boards={boards} active={active === index} />
           ) : (
             <Leaderboard boards={boards} />
           )}

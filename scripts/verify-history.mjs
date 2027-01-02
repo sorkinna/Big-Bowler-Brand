@@ -2,9 +2,14 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { buildBoards, rankPlayers } from "../src/lib/leaderboard.ts";
-import { baseline } from "./seed-history.mjs";
+import { baseline, renderSeed } from "./seed-history.mjs";
 
 const history = baseline();
+assert.doesNotMatch(renderSeed(history), /player-jayla|player-banks/i);
+for (const id of ["player-jayla", "player-banks"]) {
+  assert.throws(() => renderSeed({ ...history, players: [{ id }] }), /excluded player/);
+  assert.throws(() => renderSeed({ ...history, gameScores: [{ playerId: id }] }), /excluded player/);
+}
 const summary = JSON.parse(readFileSync(new URL("../data/normalized/summary.json", import.meta.url)));
 const boards = buildBoards(history);
 assert.equal(boards.length, 6);

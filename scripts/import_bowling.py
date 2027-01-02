@@ -14,6 +14,8 @@ DATA = Path(__file__).resolve().parents[1] / "data"
 SOURCE = DATA / "source/Bowling.xlsx"
 OUTPUT = DATA / "normalized"
 ALIASES = {"Nick": "Sorkin", "Robert": "Rob", "Ryan": "Powers"}
+# Keep the original workbook columns for validation and source cell coordinates.
+EXCLUDED_IDS = {"player-banks", "player-jayla"}
 ROSTER = set("Aaron Griffin Jared Sorkin Rob Swerve Sara Blake Maddie Powers Banks Jayla "
              "Jack Colton Austin Brady Owen Eli Nock Dan".split())
 # Fall year, last player column, first leaderboard column (including ranks).
@@ -111,7 +113,8 @@ def load():
                 pid = "player-" + name.lower()
                 require(pid not in columns.values(), f"{sheet}!{col}1: duplicate player {name}")
                 columns[col] = pid
-                players[pid] = Player(pid, name)
+                if pid not in EXCLUDED_IDS:
+                    players[pid] = Player(pid, name)
 
             games = set()
             for n, row in sorted(rows.items()):
@@ -152,7 +155,7 @@ def load():
                     games.add((when, game))
                 sid = f"s{season}-{when.isoformat()}"
                 sessions[sid] = Session(sid, season, when.isoformat())
-                before = len(scores)
+                has_source_score = False
                 for col, pid in columns.items():
                     value = row.get(col)
                     if value in (None, "-", "–", "—"):
@@ -160,8 +163,11 @@ def load():
                     cell = f"{col}{n}"
                     require(type(value) is int and 0 <= value <= 300,
                             f"{sheet}!{cell}: invalid score {value!r}")
+                    has_source_score = True
+                    if pid in EXCLUDED_IDS:
+                        continue
                     scores.append(GameScore(f"s{season}-{cell}", pid, sid, game, value, sheet, cell))
-                require(len(scores) > before, f"{location}: no scores")
+                require(has_source_score, f"{location}: no scores")
             require(games, f"{sheet}: no numbered games")
 
     for records in (players.values(), sessions.values(), scores):
@@ -181,6 +187,8 @@ def stats(games):
 def main():
     players, sessions, scores = load()
     seasons = {s.id: s.season for s in sessions}
+    empty = set(seasons) - {g.sessionId for g in scores}
+    print("Empty sessions retained:", sorted(empty) or "none")
     club = stats(scores)
     summary = {
         "players": len(players), "sessions": len(sessions), **club,

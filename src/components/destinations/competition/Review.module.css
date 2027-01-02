@@ -1,0 +1,78 @@
+.manual { width:100%; margin-top:10px; }
+.tabs {
+  display:flex;
+  gap:6px;
+  padding:4px;
+  overflow-x:auto;
+  scroll-padding-inline:4px;
+}
+.tabs button { flex:none; }
+div.cell {
+  min-width:0;
+  padding:8px 10px;
+  border-top:1px solid var(--rule);
+}
+.cell label {
+  color:var(--cream);
+  font: bold 14px/1.25 Arial,sans-serif;
+  text-transform:none;
+  letter-spacing:normal;
+}
+.cell input {
+  text-align:center;
+  font:bold 19px var(--mono);
+  color:var(--green);
+  background:#10271f;
+}
+.cell input:placeholder-shown { border-style:dashed; }
+.cell input[aria-invalid=true] { color:#ffb5a0; border:2px solid #ffb5a0; }
+.cell[data-excluded] input { color:var(--muted); background:#101b18; }
+.summary {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  border-block:1px solid var(--rule);
+  padding:12px 0;
+  margin-bottom:12px;
+  font:13px var(--mono);
+}
+.summary span { text-align:right; }
+.summary b { display:block; margin:5px 0; font-size:18px; color:var(--green); }
+.photos input[hidden] { display:none; }
+.photos label { margin-block:10px; }
+.photos [role=alert], .photos + [role=alert] { color:var(--gold); }
+.previews { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.previews button { width:100%; }
+.previews img { width:100%; height:auto; }
+.photos label.remember {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  margin:0;
+  color:var(--cream);
+  font:14px Arial,sans-serif;
+  text-transform:none;
+}
+.photos .remember input[type=checkbox] {
+  width:20px;
+  min-height:20px;
+  height:20px;
+  margin:0;
+  padding:0;
+  accent-color:var(--green);
+}
+.stacked .cell {
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  align-items:center;
+  justify-content:space-between;
+  padding:5px 8px;
+}
+.stacked .cell input { width:64px; margin:0; font-size:17px; }
+.stacked .cell small { flex-basis:100%; margin:0; }
+.stacked .cell input:placeholder-shown { border-color:var(--gold); }
+.stacked [role=alert] { color:var(--gold); }
+.cell button { width:100%; margin-top:4px; }
+.cell span { color:var(--cream); font:bold 14px Arial,sans-serif; }

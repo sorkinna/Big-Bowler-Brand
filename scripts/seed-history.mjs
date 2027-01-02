@@ -5,12 +5,12 @@ import { pathToFileURL } from "node:url";
 
 const directory = new URL("../data/normalized/", import.meta.url);
 
-// Pin this one-time baseline to the independently verified 07A export.
+// Pin this one-time baseline to the independently verified export after player exclusions.
 // A changed workbook needs reconciliation and a fresh review before seeding.
 export function baseline() {
   const json = readFileSync(new URL("history.json", directory));
   assert.equal(createHash("sha256").update(json).digest("hex"),
-    "9449922a0ec179efa51986df1d7029f3f4dcf2944537a0ec40db20c4c75fa3b0",
+    "9fd26d83e4914568a5232424b4060b65e3149180d24b2a5167988f0183a87eaa",
     "Historical snapshot changed. Reconcile the workbook and verify before proceeding.");
   const history = JSON.parse(json);
   const { players, sessions, gameScores } = history;
@@ -19,7 +19,7 @@ export function baseline() {
     players.length, new Set(sessions.map(s => s.season)).size, sessions.length,
     gameScores.length, pins, (pins / gameScores.length).toFixed(2),
     Math.max(...gameScores.map(g => g.score)), gameScores.filter(g => g.gameNumber === null).length,
-  ], [20, 5, 34, 731, 99904, "136.67", 236, 3]);
+  ], [18, 5, 34, 721, 98781, "137.01", 236, 3]);
   return history;
 }
 
@@ -47,6 +47,9 @@ $seed$;`;
 }
 
 export function renderSeed({ players, sessions, gameScores }) {
+  const excluded = new Set(["player-jayla", "player-banks"]);
+  assert(!players.some(p => excluded.has(p.id)), "Permanently excluded player in seed");
+  assert(!gameScores.some(g => excluded.has(g.playerId)), "Score for permanently excluded player in seed");
   const seasons = [...new Set(sessions.map(s => s.season))];
   return [
     "begin;",

@@ -6,11 +6,17 @@ import { ArrowLeft } from "lucide-react";
 import { environmentCameraSettings } from "@/config/environment";
 import styles from "./DestinationShell.module.css";
 
-type Props = { title: string; onBack: () => void; children: ReactNode };
+type Props = { terminal?: boolean; title: string; onBack: () => void; children: ReactNode };
 
-export default function DestinationShell({ title, onBack, children }: Props) {
+export default function DestinationShell({ terminal, title, onBack, children }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const reduced = useReducedMotion();
+
+  function leave() {
+    if (dialog.current?.querySelector("[data-pending]")) return;
+    if (dialog.current?.querySelector("[data-unsaved]") && !confirm("Leave without saving changes?")) return;
+    onBack();
+  }
 
   useLayoutEffect(() => {
     const element = dialog.current!;
@@ -22,10 +28,11 @@ export default function DestinationShell({ title, onBack, children }: Props) {
     <motion.dialog
       ref={dialog}
       className={styles.shell}
+      data-terminal={terminal || undefined}
       aria-labelledby="destination-title"
       onCancel={event => {
         event.preventDefault();
-        onBack();
+        leave();
       }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
@@ -34,7 +41,7 @@ export default function DestinationShell({ title, onBack, children }: Props) {
     >
       <div className={styles.content}>
         <header className={styles.header}>
-          <button type="button" onClick={onBack}>
+          <button type="button" onClick={leave}>
             <ArrowLeft size={17} aria-hidden /> Back to alley
           </button>
           <span>Big Bowler Brand</span>

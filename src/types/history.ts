@@ -6,6 +6,9 @@ export type GameScore = {
   sessionId: string;
   gameNumber: number | null;
   score: number;
+};
+
+export type WorkbookScore = GameScore & {
   worksheet: string;
   cell: string;
 };

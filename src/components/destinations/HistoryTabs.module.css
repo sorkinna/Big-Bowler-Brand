@@ -1,0 +1,63 @@
+.view { margin-top: 18px; }
+.controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: end;
+  gap: 10px;
+}
+.controls label {
+  color: var(--muted);
+  font: bold 12px var(--mono);
+  text-transform: uppercase;
+}
+.controls select {
+  display: block;
+  width: 100%;
+  margin-top: 5px;
+}
+.stats { grid-template-columns: repeat(3, 1fr); padding: 10px 0; }
+.stats dd { font-size: clamp(20px, 5vw, 27px); }
+.navigation {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 6px 0;
+  font-size: 14px;
+}
+.navigation span { text-align: center; font: 13px var(--mono); color: var(--muted); }
+.navigation button { white-space: nowrap; }
+.navigation button:disabled { color: #92a0b5; cursor: default; }
+.highlights { display: flex; flex-wrap: wrap; gap: 6px 32px; font-size: 14px; margin: 16px 0; }
+.gold, .highlights strong { color: var(--gold); font-weight: bold; }
+.hint { display: none; }
+@media (max-width: 480px) {
+  .hint { display: block; color: var(--muted); font-size: 12px; margin-bottom: 6px; }
+}
+.scroll { width: 100%; max-width: 100%; overflow-x: auto; }
+.scroll table {
+  border-spacing: 0;
+  border-collapse: separate;
+  background: #081837;
+  width: 100%;
+  font: 14px var(--mono);
+  white-space: nowrap;
+  text-align: right;
+}
+.scroll th, .scroll td { padding: 12px 8px; border-bottom: 1px solid #223b61; }
+.scroll thead th { background: #1c3866; color: var(--muted); font-size: 12px; text-transform: uppercase; }
+.scroll tbody tr:nth-child(even) { background: #0e2145; }
+.scroll tbody tr:hover { background: #183361; }
+.scroll th:first-child { text-align: left; }
+.night th:first-child { position: sticky; left: 0; box-shadow: 1px 0 #304971; }
+.night tbody th { background: #10264b; }
+.night td span { display: block; }
+@media (max-width: 480px) {
+  .navigation { font-size: 13px; }
+  .navigation span { font-size: 12px; }
+}
+@media (min-width: 700px) {
+  .nightControls { grid-template-columns: repeat(2, minmax(180px, 240px)); }
+  .scroll table { font-size: 16px; }
+  .scroll th, .scroll td { padding-inline: 16px; }
+}
